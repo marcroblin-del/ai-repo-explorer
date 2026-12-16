@@ -1,49 +1,1532 @@
-AI
-AI Repo Explorer
-recherche multi-sources · domaine LLM & RAG
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Repo Explorer — Recherche LLM &amp; RAG</title>
+<style>
+:root{
+  --bg:#0d1117; --bg-soft:#161b22; --bg-elev:#1c2330; --bg-hover:#1f2630;
+  --border:#30363d; --border-soft:#21262d;
+  --text:#e6edf3; --muted:#8b949e; --muted-2:#6e7681;
+  --accent:#a371f7; --accent-2:#8957e5; --accent-bg:rgba(163,113,247,.12); --accent-border:rgba(163,113,247,.42);
+  --green:#3fb950; --yellow:#d29922; --red:#f85149; --blue:#58a6ff; --orange:#f6821f;
+  --mono:ui-monospace,'SF Mono','JetBrains Mono','Cascadia Code',Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Roboto,Helvetica,Arial,sans-serif;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--accent)}
+.app{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,28px);width:100%}
 
-LLM & RAG
+/* Header */
+.header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:800;color:#0d1117;font-family:var(--mono);font-size:18px;flex-shrink:0;box-shadow:0 0 22px rgba(163,113,247,.32)}
+.brand h1{font-size:clamp(1.1rem,3vw,1.4rem);margin:0;font-weight:650;letter-spacing:-.01em}
+.brand .sub{font-size:12.5px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.domain-badge{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border);padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.domain-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 
+/* Cards */
+.card{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius)}
 
-Rechercher
-SOURCES
+/* Search panel */
+.search-panel{padding:clamp(14px,2.5vw,20px)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.search-input-wrap{flex:1 1 320px;display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0 12px;transition:border-color .15s,box-shadow .15s}
+.search-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.search-input-wrap svg{flex-shrink:0;color:var(--muted)}
+#q{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-family:var(--sans);font-size:15px;padding:11px 10px}
+#q::placeholder{color:var(--muted-2)}
+.btn{font-family:var(--sans);font-size:14px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);padding:10px 16px;cursor:pointer;transition:background .15s,border-color .15s,filter .15s;white-space:nowrap}
+.btn:hover{background:var(--bg-hover)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;color:#0d1117}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 
-GitHub
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;align-items:center}
+.filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-group .label{font-size:11.5px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:7px;font-size:13px;cursor:pointer;user-select:none;transition:all .15s}
+.chip:hover{border-color:var(--muted-2);color:var(--text)}
+.chip.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
+.chip .swatch{width:8px;height:8px;border-radius:2px}
+select.input{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 9px;font-size:13px;font-family:var(--sans);cursor:pointer}
+select.input:focus{outline:none;border-color:var(--accent)}
 
-Hugging Face
+/* Settings / token */
+.settings{margin-top:14px;border-top:1px solid var(--border-soft);padding-top:14px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:6px;user-select:none}
+details summary::-webkit-details-marker{display:none}
+details summary:hover{color:var(--text)}
+details[open] summary{color:var(--text);margin-bottom:10px}
+.token-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.token-row input{flex:1 1 240px;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:9px 11px;font-size:13.5px;font-family:var(--mono);outline:0}
+.token-row input:focus{border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted-2);max-width:560px}
 
-HF Spaces
+/* Tabs */
+.tabs{display:flex;gap:4px;margin:22px 0 16px;border-bottom:1px solid var(--border)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:9px 14px;cursor:pointer;font-size:14px;font-weight:600;font-family:var(--sans);transition:color .15s,border-color .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.tab .count{font-size:11.5px;color:var(--accent);background:var(--accent-bg);padding:1px 7px;border-radius:999px;margin-left:6px;font-family:var(--mono)}
 
-Cloudflare
+/* Results bar */
+.results-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.results-bar .meta-text{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.results-bar .spacer{flex:1}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 20px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--bg-soft)}
+.empty .t{color:var(--text);font-weight:600;margin-bottom:6px}
+.empty code{font-family:var(--mono);color:var(--accent)}
 
-Replit
+/* Result card */
+.result{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);padding:14px 15px;display:flex;flex-direction:column;gap:9px;transition:border-color .15s}
+.result:hover{border-color:var(--accent-border)}
+.result-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid;letter-spacing:.01em}
+.badge.gh{color:#f0f6fc;background:rgba(240,246,252,.08);border-color:rgba(240,246,252,.25)}
+.badge.cf{color:var(--orange);background:rgba(246,130,31,.1);border-color:rgba(246,130,31,.3)}
+.badge.hf{color:#ffd21e;background:rgba(255,210,30,.1);border-color:rgba(255,210,30,.32)}
+.badge.hfs{color:#ff61dc;background:rgba(255,97,220,.1);border-color:rgba(255,97,220,.32)}
+.badge.rep{color:#F26207;background:rgba(242,98,7,.12);border-color:rgba(242,98,7,.32)}
+.badge.rpl{color:#14b8a6;background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.32)}
+.badge.type{color:var(--muted);background:transparent;border-color:var(--border)}
+.fav-btn{margin-left:auto;background:none;border:0;cursor:pointer;color:var(--muted-2);padding:4px;border-radius:5px;display:grid;place-items:center;transition:color .15s,background .15s}
+.fav-btn:hover{color:var(--yellow);background:rgba(210,153,34,.1)}
+.fav-btn.active{color:var(--yellow)}
+.fav-btn.active:hover{color:#ffcf4d}
+.result-name{font-family:var(--mono);font-size:14.5px;font-weight:600;margin:0;word-break:break-all}
+.result-name a{color:var(--accent);text-decoration:none}
+.result-name a:hover{text-decoration:underline}
+.result-desc{color:var(--muted);font-size:13.5px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.result-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted-2);font-family:var(--mono);margin-top:auto;padding-top:8px;border-top:1px solid var(--border-soft)}
+.result-meta .m{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.result-meta .m b{color:var(--text);font-weight:600}
+.result-meta .lang{color:var(--blue)}
+.result-meta .star{color:var(--yellow)}
+.topic-list{display:flex;flex-wrap:wrap;gap:5px}
+.topic{font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--border-soft);border-radius:4px;padding:1px 6px;font-family:var(--mono)}
 
-Replicate
-TOPIC
-          rag
-          (aucun)
-          llm
-          langchain
-          llamaindex
-          vector-database
-          embeddings
-          agents
-          ai-agents
-          huggingface
-        
-TRI GITHUB
-          Plus d'étoiles
-          Récemment mis à jour
-          Pertinence
-        
-DESCRIPTIONS
-🇫🇷 FR
-🇬🇧 EN
-⚙ clé API GitHub (optionnelle — limite Search API : 10 → 30 req/min)
+/* Language toggle (FR/EN descriptions) */
+.lang-toggle{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--bg)}
+.lang-btn{background:none;border:0;padding:6px 10px;font-size:12.5px;font-family:var(--mono);color:var(--muted);cursor:pointer;transition:all .15s;border-right:1px solid var(--border)}
+.lang-btn:last-child{border-right:0}
+.lang-btn:hover{color:var(--text);background:var(--bg-soft)}
+.lang-btn.active{background:var(--accent);color:#fff;font-weight:600}
+.desc-translated{color:var(--muted-2)}
+.badge.tr{color:#a78bfa;background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.3);font-size:10px}
 
-Reste dans ce champ uniquement, jamais persistée ni envoyée ailleurs qu'à api.github.com. Sans clé : 10 recherches/min par IP.
-Résultats
-Favoris 0
+/* Loading / error */
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;padding:18px 4px;font-family:var(--mono)}
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.3);color:#ffb1ad;padding:14px 16px;border-radius:8px;font-size:13.5px;grid-column:1/-1}
+.error b{color:var(--red)}
 
+/* Footer */
+.footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted-2);font-size:12px;line-height:1.7;font-family:var(--mono)}
+.footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted-2)}
+.footer a:hover{color:var(--accent)}
 
-GitHub, Hugging Face (modèles + Spaces) : recherche en direct via leurs API publiques (CORS — GitHub, HF). HF filtré sur les pipeline_tag LLM/RAG. Cloudflare, Replit, Replicate : catalogues embarqués — pas d'API de recherche anonyme CORS (Replicate exige un token et bloque le cross-origin ; Papers with Code a été racheté par HF, son API redirige vers huggingface.co). Favoris & export CSV : 100 % côté navigateur. Top 20 par source.
+/* Responsive */
+@media (max-width:640px){
+  .results{grid-template-columns:1fr}
+  .results-bar{flex-direction:column;align-items:stretch}
+  .results-bar .spacer{display:none}
+  .header{flex-direction:column;align-items:flex-start}
+  .domain-badge{margin-left:0}
+  .filters{gap:8px 16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <h1>AI Repo Explorer</h1>
+        <div class="sub">recherche multi-sources · domaine LLM &amp; RAG</div>
+      </div>
+    </div>
+    <span class="domain-badge"><span class="dot"></span>LLM &amp; RAG</span>
+  </header>
+
+  <section class="card search-panel">
+    <form class="search-row" id="searchForm" autocomplete="off">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 7a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zm-.66 4.06a5 5 0 111.06-1.06l3.05 3.05a.75.75 0 11-1.06 1.06l-3.05-3.05z"/></svg>
+        <input id="q" type="text" placeholder="Ex. vector database · rag · function calling · agent framework…" aria-label="Requête de recherche">
+      </div>
+      <button class="btn btn-primary" type="submit" id="searchBtn">Rechercher</button>
+    </form>
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="label">sources</span>
+        <span class="chip active" data-source="github"><span class="swatch" style="background:#f0f6fc"></span>GitHub</span>
+        <span class="chip active" data-source="huggingface"><span class="swatch" style="background:#ffd21e"></span>Hugging Face</span>
+        <span class="chip active" data-source="hfspaces"><span class="swatch" style="background:#ff61dc"></span>HF Spaces</span>
+        <span class="chip active" data-source="cloudflare"><span class="swatch" style="background:var(--orange)"></span>Cloudflare</span>
+        <span class="chip active" data-source="replit"><span class="swatch" style="background:#F26207"></span>Replit</span>
+        <span class="chip active" data-source="replicate"><span class="swatch" style="background:#14b8a6"></span>Replicate</span>
+      </div>
+      <div class="filter-group">
+        <span class="label">topic</span>
+        <select id="topic" class="input" title="Filtre topic GitHub (ET avec la requête) — par défaut rag pour cibler le domaine LLM & RAG">
+          <option value="rag" selected>rag</option>
+          <option value="">(aucun)</option>
+          <option value="llm">llm</option>
+          <option value="langchain">langchain</option>
+          <option value="llamaindex">llamaindex</option>
+          <option value="vector-database">vector-database</option>
+          <option value="embeddings">embeddings</option>
+          <option value="agents">agents</option>
+          <option value="ai-agents">ai-agents</option>
+          <option value="huggingface">huggingface</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="label">tri github</span>
+        <select id="sort" class="input">
+          <option value="stars" selected>Plus d'étoiles</option>
+          <option value="updated">Récemment mis à jour</option>
+          <option value="best-match">Pertinence</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="label">descriptions</span>
+        <div class="lang-toggle" role="group" aria-label="Langue des descriptions">
+          <button type="button" class="lang-btn active" data-lang="fr" id="langFr">🇫🇷 FR</button>
+          <button type="button" class="lang-btn" data-lang="en" id="langEn">🇬🇧 EN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings">
+      <details>
+        <summary>⚙ clé API GitHub (optionnelle — limite Search API : 10 → 30 req/min)</summary>
+        <div class="token-row">
+          <input id="token" type="password" placeholder="ghp_xxx ou github_pat_xxx (read-only)" autocomplete="off" spellcheck="false">
+          <span class="hint">Reste dans ce champ uniquement, jamais persistée ni envoyée ailleurs qu'à <code style="font-family:var(--mono);color:var(--muted)">api.github.com</code>. Sans clé : 10 recherches/min par IP.</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="results">Résultats</button>
+    <button class="tab" data-tab="favorites">Favoris <span class="count" id="favCount">0</span></button>
+  </nav>
+
+  <div class="results-bar">
+    <span class="meta-text" id="resultsMeta"></span>
+    <span class="spacer"></span>
+    <button class="btn" id="exportBtn" style="display:none">⬇ Exporter en CSV</button>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <footer class="footer">
+    <b style="color:var(--muted)">GitHub</b>, <b style="color:var(--muted)">Hugging Face</b> (modèles + <b>Spaces</b>) : recherche en direct via leurs API publiques (CORS — <a href="https://docs.github.com/en/rest/search" target="_blank" rel="noopener">GitHub</a>, <a href="https://huggingface.co/docs/hub/api" target="_blank" rel="noopener">HF</a>). HF filtré sur les <code>pipeline_tag</code> LLM/RAG. <b style="color:var(--muted)">Cloudflare</b>, <b style="color:var(--muted)">Replit</b>, <b style="color:var(--muted)">Replicate</b> : catalogues embarqués — pas d'API de recherche anonyme CORS (Replicate exige un token et bloque le cross-origin ; Papers with Code a été racheté par HF, son API redirige vers huggingface.co). <b style="color:var(--muted)">Favoris</b> &amp; <b style="color:var(--muted)">export CSV</b> : 100 % côté navigateur. Top 20 par source.
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ============ State ============
+const FAV_KEY = 'airepo_favorites_v1';
+const LANG_KEY = 'airepo_lang_v1';
+const state = {
+  sources: { github: true, huggingface: true, hfspaces: true, cloudflare: true, replit: true, replicate: true },
+  tab: 'results',
+  lang: 'fr',      // 'fr' = translate descriptions to French, 'en' = show original
+  lastResults: [],
+  favorites: [],
+  effQ: null,      // translated query (EN) actually sent to APIs; null = unchanged
+  origQ: ''        // original query as typed by the user
+};
+
+// ============ FR → EN query translation ============
+// The interface is fully French, but the underlying databases (GitHub repos,
+// HF models/spaces, Cloudflare/Replit/Replicate docs) are written in English.
+// A French phrase like "récupération d'information" matches nothing; the same
+// concept as "retrieval rag" returns 80+ results. We silently translate a
+// fixed dictionary of ~35 AI terms before calling the APIs. Unknown terms are
+// passed through untouched, so an English query ("llm", "rag") is never altered.
+const FR_TO_EN = {
+  // core RAG / retrieval
+  "récupération d'information": 'retrieval rag',
+  "récupération dinformation": 'retrieval rag',
+  "recherche d'information": 'retrieval rag',
+  "recherche dinformation": 'retrieval rag',
+  'récupération': 'retrieval',
+  'récupération augmentée': 'rag retrieval',
+  'génération augmentée': 'rag generation',
+  'base de connaissances': 'knowledge-base',
+  'base de connaissance': 'knowledge-base',
+  'document': 'document-qa',
+  'documents': 'document-qa',
+  // models & generation
+  "modèle de langage": 'llm',
+  'modèle de langage': 'llm',
+  "génération de texte": 'text-generation',
+  'génération de texte': 'text-generation',
+  'génération': 'generation',
+  'générer': 'generation',
+  'chatbot': 'chatbot',
+  'agent conversationnel': 'chatbot agent',
+  'agent': 'agent',
+  'agents': 'agent',
+  // embeddings & search
+  'plongement': 'embedding',
+  'plongements': 'embedding',
+  'vectorisation': 'embedding',
+  'recherche sémantique': 'semantic-search',
+  'recherche semantique': 'semantic-search',
+  'similarity': 'sentence-similarity',
+  'similarité': 'sentence-similarity',
+  'base de vecteurs': 'vector-database',
+  'base vectorielle': 'vector-database',
+  // infra & fine-tuning
+  'inférence': 'inference',
+  'fine-tuning': 'fine-tuning',
+  'ajustement': 'fine-tuning',
+  'ajustement fin': 'fine-tuning',
+  'quantification': 'quantization',
+  'quantization': 'quantization',
+  'déploiement': 'deployment',
+  'deployer': 'deployment',
+  // misc
+  'reconnaissance vocale': 'speech-recognition',
+  'synthèse vocale': 'text-to-speech',
+  'vision': 'vision',
+  'traduction': 'translation',
+  'résumé': 'summarization',
+  'resume': 'summarization'
+};
+
+// Normalize accents + apostrophes for matching, keep a map of normalized→EN.
+const FR_TO_EN_NORM = (function(){
+  const out = {};
+  Object.keys(FR_TO_EN).forEach(k => { out[normFR(k)] = FR_TO_EN[k]; });
+  return out;
+})();
+function normFR(s){
+  return s.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // strip accents
+    .replace(/[\u2018\u2019\u201A\u201B\u2032\u02BC\u02BB\u055A'`]/g, ' ') // all apostrophes (curly+straight) → space
+    .replace(/[\u00A0\u2007\u202F\u2009\u200A\u2008\u200B]/g, ' ') // non-breaking & thin spaces → space
+    .replace(/\s+/g, ' ').trim();
+}
+// Translate the user query to the EN terms actually sent to APIs.
+// Returns { orig, eff, changed }. Multi-word FR phrases are matched first
+// (longest first), then single tokens; unknown tokens pass through.
+function translateQuery(raw){
+  const orig = (raw || '').trim();
+  if(!orig) return { orig:'', eff:'', changed:false };
+  const norm = normFR(orig);
+  // 1) full-phrase match (e.g. "récupération d'information" → "retrieval rag")
+  if(FR_TO_EN_NORM[norm]){
+    return { orig, eff: FR_TO_EN_NORM[norm], changed: FR_TO_EN_NORM[norm].toLowerCase() !== orig.toLowerCase() };
+  }
+  // 2) token-by-token: replace FR tokens with their EN equivalent, keep EN ones.
+  const tokens = orig.split(/\s+/);
+  let changed = false;
+  const eff = tokens.map(tok => {
+    const n = normFR(tok);
+    if(FR_TO_EN_NORM[n] && FR_TO_EN_NORM[n].toLowerCase() !== tok.toLowerCase()){
+      changed = true;
+      return FR_TO_EN_NORM[n];
+    }
+    return tok;
+  }).join(' ');
+  return { orig, eff, changed };
+}
+// Effective query used by every search function (translated EN form).
+function effQ(){
+  return (state.effQ != null ? state.effQ : (document.getElementById('q').value || '').trim());
+}
+
+// ============ Description translation EN → FR (offline glossary) ============
+// Results from live APIs (GitHub, Hugging Face) arrive in English. We provide
+// a French view by translating descriptions with a fixed glossary of ~90 AI
+// terms. This is deterministic, instant, works offline (file://) and has no
+// quota — unlike the Google/MyMemory translation APIs we tested (both blocked
+// by IP quota from a datacenter). The translation is term-level, so phrasing
+// stays close to the original; a small "Traduit" badge tells the user the
+// description was machine-translated from English.
+const EN_TO_FR = {
+  'retrieval augmented generation': 'génération augmentée par récupération',
+  'instruction following': 'suivi d’instructions',
+  'instruction-following': 'suivi d’instructions',
+  'augmented generation': 'génération augmentée',
+  'large language model': 'grand modèle de langage',
+  'text2text-generation': 'génération texte-à-texte',
+  'retrieval-augmented': 'à récupération augmentée',
+  'sentence-similarity': 'similarité de phrases',
+  'feature-extraction': 'extraction de caractéristiques',
+  'feature extraction': 'extraction de caractéristiques',
+  'speech recognition': 'reconnaissance vocale',
+  'question answering': 'question-réponse',
+  'similarity search': 'recherche par similarité',
+  'foundation models': 'modèles fondation',
+  'instruction-tuned': 'ajusté aux instructions',
+  'autonomous agents': 'agents autonomes',
+  'knowledge graphs': 'graphes de connaissances',
+  'vector databases': 'bases vectorielles',
+  'vector embedding': 'plongement vectoriel',
+  'foundation model': 'modèle fondation',
+  'inference engine': 'moteur d’inférence',
+  'chain of thought': 'chaîne de pensée',
+  'autonomous agent': 'agent autonome',
+  'function calling': 'appel de fonctions',
+  'containerization': 'conteneurisation',
+  'image generation': 'génération d’images',
+  'production-ready': ' prêt pour la production',
+  'production ready': ' prêt pour la production',
+  'high-performance': 'haute performance',
+  'knowledge bases': 'bases de connaissances',
+  'knowledge graph': 'graphe de connaissances',
+  'semantic search': 'recherche sémantique',
+  'vector database': 'base vectorielle',
+  'language models': 'modèles de langage',
+  'text generation': 'génération de texte',
+  'text-generation': 'génération de texte',
+  'computer vision': 'vision par ordinateur',
+  'compatible with': 'compatible avec',
+  'knowledge base': 'base de connaissances',
+  'language model': 'modèle de langage',
+  'conversational': 'conversationnel',
+  'context window': 'fenêtre de contexte',
+  'context length': 'longueur de contexte',
+  'classification': 'classification',
+  'speech to text': 'speech-to-text',
+  'text to speech': 'synthèse vocale',
+  'text-to-speech': 'synthèse vocale',
+  'configurations': 'configurations',
+  'vector search': 'recherche vectorielle',
+  'vector stores': 'magasins vectoriels',
+  'search engine': 'moteur de recherche',
+  'function call': 'appel de fonction',
+  'orchestration': 'orchestration',
+  'summarization': 'résumé',
+  'transcription': 'transcription',
+  'training data': 'données d’entraînement',
+  'documentation': 'documentation',
+  'user-friendly': 'convivial',
+  'deterministic': 'déterministe',
+  'configuration': 'configuration',
+  'vector store': 'magasin vectoriel',
+  'vector space': 'espace vectoriel',
+  'quantization': 'quantification',
+  'quantisation': 'quantification',
+  'pre-training': 'pré-entraînement',
+  'instructions': 'instructions',
+  'tokenization': 'tokenisation',
+  'multilingual': 'multilingue',
+  'open weights': 'poids ouverts',
+  'tool calling': 'appel d’outils',
+  'leaderboards': 'classements',
+  'integrations': 'intégrations',
+  'applications': 'applications',
+  'customizable': 'personnalisable',
+  'experimental': 'expérimental',
+  'high quality': 'haute qualité',
+  'transforming': 'transformation',
+  'capabilities': 'capacités',
+  'repositories': 'dépôts',
+  'environments': 'environnements',
+  'designed for': 'conçu pour',
+  'fine-tuning': 'ajustement fin',
+  'fine tuning': 'ajustement fin',
+  'pre-trained': 'pré-entraîné',
+  'pretraining': 'pré-entraînement',
+  'instruction': 'instruction',
+  'completions': 'complétions',
+  'open source': 'open source',
+  'open-source': 'open source',
+  'huggingface': 'Hugging Face',
+  'autoscaling': 'autoscaling',
+  'on-premises': 'sur site',
+  'translation': 'traduction',
+  'leaderboard': 'classement',
+  'integration': 'intégration',
+  'application': 'application',
+  'source code': 'code source',
+  'boilerplate': 'modèle de départ',
+  'lightweight': 'léger',
+  'interactive': 'interactif',
+  'transformed': 'transformé',
+  'configuring': 'configuration',
+  'performance': 'performance',
+  'environment': 'environnement',
+  'written for': 'écrit pour',
+  'designed to': 'conçu pour',
+  'embeddings': 'plongements',
+  'similarity': 'similarité',
+  'retrievers': 'récupérateurs',
+  'generation': 'génération',
+  'generating': 'générant',
+  'fine tuned': 'ajusté finement',
+  'fine-tuned': 'ajusté finement',
+  'pretrained': 'pré-entraîné',
+  'chat model': 'modèle de chat',
+  'assistants': 'assistants',
+  'completion': 'complétion',
+  'parameters': 'paramètres',
+  'cloudflare': 'Cloudflare',
+  'autonomous': 'autonome',
+  'frameworks': 'cadres',
+  'llamaindex': 'LlamaIndex',
+  'deployment': 'déploiement',
+  'throughput': 'débit',
+  'serverless': 'sans serveur',
+  'kubernetes': 'Kubernetes',
+  'containers': 'conteneurs',
+  'translated': 'traduit',
+  'transcribe': 'transcrire',
+  'multimodal': 'multimodal',
+  'evaluation': 'évaluation',
+  'benchmarks': 'benchmarks',
+  'integrated': 'intégré',
+  'interfaces': 'interfaces',
+  'production': 'production',
+  'compatible': 'compatible',
+  'supporting': 'prenant en charge',
+  'converting': 'conversion',
+  'transforms': 'transforme',
+  'management': 'gestion',
+  'explaining': 'expliquant',
+  'installing': 'installation',
+  'configures': 'configure',
+  'configured': 'configuré',
+  'capability': 'capacité',
+  'repository': 'dépôt',
+  'connectors': 'connecteurs',
+  'extensions': 'extensions',
+  'components': 'composants',
+  'built with': 'construit avec',
+  'written in': 'écrit en',
+  'powered by': 'propulsé par',
+  'works with': 'fonctionne avec',
+  'retrieval': 'récupération',
+  'embedding': 'plongement',
+  'reranking': 'reclassement',
+  'documents': 'documents',
+  'retriever': 'récupérateur',
+  'searching': 'recherche',
+  'generated': 'généré',
+  'generator': 'générateur',
+  'inference': 'inférence',
+  'quantized': 'quantifié',
+  'fine-tune': 'ajuster finement',
+  'assistant': 'assistant',
+  'prompting': 'invitation',
+  'bilingual': 'bilingue',
+  'reasoning': 'raisonnement',
+  'parameter': 'paramètre',
+  'replicate': 'Replicate',
+  'framework': 'cadre',
+  'pipelines': 'pipelines',
+  'workflows': 'flux de travail',
+  'langchain': 'LangChain',
+  'deploying': 'déploiement',
+  'endpoints': 'points d’accès',
+  'container': 'conteneur',
+  'summarize': 'résumer',
+  'translate': 'traduire',
+  'benchmark': 'benchmark',
+  'databases': 'bases de données',
+  'libraries': 'bibliothèques',
+  'integrate': 'intégrer',
+  'interface': 'interface',
+  'tutorials': 'tutoriels',
+  'templates': 'modèles',
+  'efficient': 'efficace',
+  'real-time': 'temps réel',
+  'automatic': 'automatique',
+  'automated': 'automatisé',
+  'supported': 'pris en charge',
+  'converted': 'converti',
+  'transform': 'transformer',
+  'providing': 'fournissant',
+  'executing': 'exécutant',
+  'switching': 'bascule',
+  'explained': 'expliqué',
+  'installed': 'installé',
+  'configure': 'configurer',
+  'abilities': 'capacités',
+  'platforms': 'plateformes',
+  'solutions': 'solutions',
+  'connector': 'connecteur',
+  'extension': 'extension',
+  'component': 'composant',
+  'built for': 'conçu pour',
+  'reranker': 'reclasseur',
+  'chunking': 'fragmentation',
+  'document': 'document',
+  'indexing': 'indexation',
+  'querying': 'interrogation',
+  'generate': 'générer',
+  'quantise': 'quantifier',
+  'training': 'entraînement',
+  'chatbots': 'agents conversationnels',
+  'tool use': 'utilisation d’outils',
+  'pipeline': 'pipeline',
+  'workflow': 'flux de travail',
+  'deployed': 'déployé',
+  'rest api': 'API REST',
+  'endpoint': 'point d’accès',
+  'datasets': 'jeux de données',
+  'database': 'base de données',
+  'packages': 'paquets',
+  'codebase': 'base de code',
+  'tutorial': 'tutoriel',
+  'examples': 'exemples',
+  'template': 'modèle',
+  'realtime': 'temps réel',
+  'powerful': 'puissant',
+  'flexible': 'flexible',
+  'advanced': 'avancé',
+  'scalable': 'évolutif',
+  'complete': 'complet',
+  'supports': 'prend en charge',
+  'building': 'construction',
+  'creating': 'création',
+  'converts': 'convertit',
+  'provides': 'fournit',
+  'provided': 'fourni',
+  'offering': 'offrant',
+  'allowing': 'permettant',
+  'enabling': 'permettant',
+  'executes': 'exécute',
+  'executed': 'exécuté',
+  'managing': 'gestion',
+  'switches': 'bas cule',
+  'switched': 'basculé',
+  'explains': 'explique',
+  'installs': 'installe',
+  'starting': 'démarrage',
+  'features': 'fonctionnalités',
+  'licenses': 'licences',
+  'versions': 'versions',
+  'releases': 'versions',
+  'projects': 'projets',
+  'services': 'services',
+  'frontend': 'front-end',
+  'platform': 'plateforme',
+  'solution': 'solution',
+  'wrappers': 'encapsuleurs',
+  'adapters': 'adaptateurs',
+  'based on': 'basé sur',
+  'works on': 'fonctionne sur',
+  'indexes': 'index',
+  'queries': 'requêtes',
+  'trained': 'entraîné',
+  'chatbot': 'agent conversationnel',
+  'prompts': 'invites',
+  'context': 'contexte',
+  'weights': 'poids',
+  'mistral': 'Mistral',
+  'agentic': 'agentique',
+  'hosting': 'hébergement',
+  'serving': 'servi',
+  'scaling': 'mise à l’échelle',
+  'latency': 'latence',
+  'on-prem': 'sur site',
+  'dataset': 'jeu de données',
+  'storage': 'stockage',
+  'library': 'bibliothèque',
+  'package': 'paquet',
+  'plugins': 'plugins',
+  'api key': 'clé API',
+  'example': 'exemple',
+  'starter': 'démarrage',
+  'fastest': 'le plus rapide',
+  'quality': 'qualité',
+  'support': 'prend en charge',
+  'creates': 'crée',
+  'created': 'créé',
+  'turning': 'transformation',
+  'convert': 'convertir',
+  'provide': 'fournir',
+  'offered': 'offert',
+  'allowed': 'permis',
+  'enables': 'permet',
+  'enabled': 'permis',
+  'helping': 'aidant',
+  'running': 'exécution',
+  'execute': 'exécuter',
+  'manages': 'gère',
+  'managed': 'géré',
+  'explain': 'expliquer',
+  'parsing': 'analyse',
+  'loading': 'chargement',
+  'install': 'installer',
+  'started': 'démarré',
+  'feature': 'fonctionnalité',
+  'ability': 'capacité',
+  'pricing': 'tarification',
+  'license': 'licence',
+  'version': 'version',
+  'release': 'version',
+  'updates': 'mises à jour',
+  'updated': 'mis à jour',
+  'project': 'projet',
+  'configs': 'configurations',
+  'schemas': 'schémas',
+  'engines': 'moteurs',
+  'service': 'service',
+  'servers': 'serveurs',
+  'clients': 'clients',
+  'backend': 'back-end',
+  'systems': 'systèmes',
+  'toolkit': 'boîte à outils',
+  'toolbox': 'boîte à outils',
+  'wrapper': 'encapsuleur',
+  'adapter': 'adaptateur',
+  'modules': 'modules',
+  'without': 'sans',
+  'between': 'entre',
+  'through': 'à travers',
+  'runs on': 's’exécute sur',
+  'rerank': 'reclasser',
+  'chunks': 'fragments',
+  'corpus': 'corpus',
+  'search': 'recherche',
+  'models': 'modèles',
+  'prompt': 'invite',
+  'tokens': 'jetons',
+  'params': 'paramètres',
+  'weight': 'poids',
+  'openai': 'OpenAI',
+  'ollama': 'Ollama',
+  'replit': 'Replit',
+  'github': 'GitHub',
+  'agents': 'agents',
+  'chains': 'chaînes',
+  'deploy': 'déployer',
+  'hosted': 'hébergé',
+  'served': 'servi',
+  'docker': 'Docker',
+  'vision': 'vision',
+  'images': 'images',
+  'stores': 'stocke',
+  'plugin': 'plugin',
+  'simple': 'simple',
+  'easily': 'facilement',
+  'modern': 'moderne',
+  'custom': 'personnalisé',
+  'global': 'mondial',
+  'native': 'natif',
+  'stable': 'stable',
+  'latest': 'dernier',
+  'builds': 'construit',
+  'create': 'créer',
+  'making': 'créant',
+  'turned': 'transformé',
+  'offers': 'offre',
+  'allows': 'permet',
+  'enable': 'permettre',
+  'helped': 'aidé',
+  'manage': 'gérer',
+  'switch': 'basculer',
+  'parses': 'analyse',
+  'parsed': 'analysé',
+  'loaded': 'chargé',
+  'starts': 'démarre',
+  'update': 'mise à jour',
+  'config': 'configuration',
+  'schema': 'schéma',
+  'skills': 'compétences',
+  'engine': 'moteur',
+  'server': 'serveur',
+  'client': 'client',
+  'system': 'système',
+  'stacks': 'piles',
+  'module': 'module',
+  'having': 'ayant',
+  'should': 'devrait',
+  'embed': 'vectoriser',
+  'chunk': 'fragment',
+  'index': 'index',
+  'query': 'requête',
+  'model': 'modèle',
+  'token': 'jeton',
+  'llama': 'Llama',
+  'agent': 'agent',
+  'tools': 'outils',
+  'chain': 'chaîne',
+  'serve': 'servir',
+  'scale': 'mettre à l’échelle',
+  'cloud': 'cloud',
+  'image': 'image',
+  'store': 'stocker',
+  'demos': 'démos',
+  'local': 'local',
+  'build': 'construire',
+  'built': 'construit',
+  'makes': 'crée',
+  'turns': 'transforme',
+  'offer': 'offrir',
+  'allow': 'permettre',
+  'helps': 'aide',
+  'using': 'utilisant',
+  'parse': 'analyser',
+  'loads': 'charge',
+  'setup': 'configuration',
+  'start': 'démarrer',
+  'speed': 'vitesse',
+  'costs': 'coûts',
+  'price': 'prix',
+  'repos': 'dépôts',
+  'skill': 'compétence',
+  'stack': 'pile',
+  'under': 'sous',
+  'above': 'au-dessus de',
+  'below': 'au-dessous de',
+  'among': 'parmi',
+  'every': 'chaque',
+  'there': 'là',
+  'where': 'où',
+  'which': 'lequel',
+  'their': 'leur',
+  'these': 'ces',
+  'those': 'ces',
+  'being': 'étant',
+  'could': 'pourrait',
+  'would': 'ferait',
+  'might': 'pourrait',
+  'shall': 'doit',
+  'doing': 'faisant',
+  'about': 'à propos de',
+  'llms': 'LLM',
+  'chat': 'chat',
+  'tool': 'outil',
+  'host': 'héberger',
+  'gpus': 'GPU',
+  'cpus': 'CPU',
+  'edge': 'périphérie',
+  'data': 'données',
+  'apps': 'applis',
+  'keys': 'clés',
+  'code': 'code',
+  'docs': 'docs',
+  'demo': 'démo',
+  'fast': 'rapide',
+  'easy': 'facile',
+  'free': 'gratuit',
+  'open': 'ouvert',
+  'best': 'meilleur',
+  'full': 'complet',
+  'make': 'créer',
+  'made': 'créé',
+  'turn': 'transformer',
+  'lets': 'permet',
+  'help': 'aider',
+  'uses': 'utilise',
+  'used': 'utilisé',
+  'runs': 'exécute',
+  'load': 'charger',
+  'cost': 'coût',
+  'repo': 'dépôt',
+  'with': 'avec',
+  'from': 'depuis',
+  'into': 'en',
+  'onto': 'sur',
+  'over': 'sur',
+  'then': 'puis',
+  'than': 'que',
+  'like': 'comme',
+  'also': 'aussi',
+  'only': 'seulement',
+  'just': 'juste',
+  'each': 'chaque',
+  'some': 'quelques',
+  'here': 'ici',
+  'when': 'quand',
+  'what': 'quoi',
+  'your': 'votre',
+  'this': 'ce',
+  'that': 'ce',
+  'were': 'étaient',
+  'been': 'été',
+  'have': 'a',
+  'will': 'va',
+  'must': 'doit',
+  'does': 'fait',
+  'done': 'fait',
+  'etc.': 'etc.',
+  'rag': 'RAG',
+  'llm': 'LLM',
+  'gpt': 'GPT',
+  'gpu': 'GPU',
+  'cpu': 'CPU',
+  'api': 'API',
+  'app': 'appli',
+  'key': 'clé',
+  'doc': 'doc',
+  'new': 'nouveau',
+  'let': 'permettre',
+  'use': 'utiliser',
+  'run': 'exécuter',
+  'ran': 'exécuté',
+  'for': 'pour',
+  'via': 'via',
+  'and': 'et',
+  'but': 'mais',
+  'yet': 'pourtant',
+  'too': 'aussi',
+  'any': 'tout',
+  'all': 'tous',
+  'not': 'non',
+  'now': 'maintenant',
+  'why': 'pourquoi',
+  'how': 'comment',
+  'our': 'notre',
+  'its': 'son',
+  'his': 'son',
+  'her': 'son',
+  'the': 'le',
+  'are': 'sont',
+  'was': 'était',
+  'has': 'a',
+  'had': 'avait',
+  'can': 'peut',
+  'may': 'peut',
+  'did': 'a fait',
+  'etc': 'etc.',
+  'qa': 'QA',
+  'by': 'par',
+  'or': 'ou',
+  'so': 'donc',
+  'as': 'comme',
+  'no': 'aucun',
+  'my': 'mon',
+  'an': 'un',
+  'is': 'est',
+  'be': 'être',
+  'do': 'faire',
+  'a': 'un',
+};
+// longest-first so "retrieval augmented generation" wins over "retrieval" alone
+const EN_TERMS = Object.keys(EN_TO_FR).sort((a,b)=> b.length - a.length);
+const EN_TERMS_LOWER = EN_TERMS.map(t=>t.toLowerCase());
+
+// Translate a description string EN → FR using the glossary (case-insensitive,
+// whole-word matching, plural-form fallback, case preservation). Returns the
+// translated string. Designed for short tech descriptions (~1 sentence).
+// Strategy: try each glossary term longest-first (so "retrieval augmented
+// generation" wins over "retrieval"); for unknown words, attempt singular
+// plural-stripping (-ies→y, -es→"" , -s→"") and look that up. Preserves the
+// capitalization of the matched word on the replacement (first-letter caps).
+// All-caps tokens (acronyms like RAG, LLM, GPU) are left untouched.
+function translateDesc(text){
+  if(!text) return text;
+  let out = text;
+  for(let i=0;i<EN_TERMS.length;i++){
+    const term = EN_TERMS[i];
+    const tr = EN_TO_FR[term];
+    const re = new RegExp('\\b'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
+    out = out.replace(re, (m)=>{
+      // preserve capitalization: if the matched word starts with uppercase,
+      // capitalize the replacement's first letter too. All-caps acronyms keep
+      // the replacement as-is (most are already uppercase in the dict).
+      if(m === m.toUpperCase() && m.length > 1){
+        return tr; // acronym — dict value is already correct case (RAG, LLM, GPU)
+      }
+      if(m.charAt(0) === m.charAt(0).toUpperCase()){
+        return tr.charAt(0).toUpperCase() + tr.slice(1);
+      }
+      return tr;
+    });
+  }
+  // Plural fallback: words not in the dict ending in -ies/-es/-s. Try their
+  // singular form; if found, append the FR plural heuristic (most FR plurals
+  // end in -s; words ending in -al → -aux; -eau/-eu → -x). Conservative.
+  out = out.replace(/\b([A-Za-z]+)(ies|es|s)\b/g, (m, stem, suffix) => {
+    if(m === m.toUpperCase() && m.length > 1) return m; // acronym
+    // only attempt if stem+singular looks like a real singular we have
+    let singular;
+    if(suffix === 'ies') singular = stem + 'y';
+    else if(suffix === 'es') singular = stem + 'e';
+    else singular = stem; // plain -s
+    const low = singular.toLowerCase();
+    // is the singular in the dict (case-insensitive)?
+    let idx = EN_TERMS_LOWER.indexOf(low);
+    if(idx < 0) return m; // not translatable — leave as-is
+    const baseTr = EN_TO_FR[EN_TERMS[idx]];
+    // FR plural heuristic
+    let pluralTr;
+    if(/al$/.test(baseTr)) pluralTr = baseTr.slice(0, -2) + 'aux';
+    else if(/(eau|eu|ou)$/.test(baseTr)) pluralTr = baseTr + 'x';
+    else if(/s$/.test(baseTr) || /x$/.test(baseTr) || /z$/.test(baseTr)) pluralTr = baseTr;
+    else pluralTr = baseTr + 's';
+    if(m.charAt(0) === m.charAt(0).toUpperCase()){
+      return pluralTr.charAt(0).toUpperCase() + pluralTr.slice(1);
+    }
+    return pluralTr;
+  });
+  return out;
+}
+// Returns {text, translated} for a result card description, honoring state.lang.
+// Catalog entries (CF/Replit/Replicate) are already authored in French when
+// state.lang==='fr' was the design intent — but their stored desc is English/
+// mixed, so we translate them too for consistency. Live results (GH/HF/HFS)
+// are translated from English.
+function displayDesc(it){
+  const orig = it.desc || '';
+  if(state.lang==='en'){ return { text: orig, translated: false }; }
+  const tr = translateDesc(orig);
+  return { text: tr, translated: tr !== orig };
+}
+
+// ============ Cloudflare catalog (LLM & RAG) ============
+const CF_MODELS = 'https://developers.cloudflare.com/workers-ai/models/';
+const CF_DOC = (p) => 'https://developers.cloudflare.com/' + p;
+
+// Each item carries a `kw` list of EN/FR/synonym keywords so the same
+// English query a user types for GitHub (e.g. "vector database", "function
+// calling") also surfaces the relevant Cloudflare entries.
+function m(id, name, family, subtype, desc, specs, kw){
+  return { id:'cf:'+id, source:'cloudflare', type:'model', subtype, name, family, desc, specs: specs||[], status:null, kw: kw||[], url:CF_MODELS };
+}
+function p(name, desc, status, path, kw){
+  return { id:'cf:prod:'+name, source:'cloudflare', type:'product', subtype:'product', name, family:name, desc, specs:[], status:status||'GA', kw: kw||[], url:CF_DOC(path) };
+}
+function t(name, desc, path, kw){
+  return { id:'cf:tpl:'+name, source:'cloudflare', type:'template', subtype:'template', name, family:name, desc, specs:[], status:'Officiel', kw: kw||[], url:CF_DOC(path) };
+}
+
+const CF_CATALOG = [
+  // --- Text generation (LLM) ---
+  m('@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.3-70b-instruct-fp8-fast','Llama 3.3 70B Instruct (FP8 Fast)','llm','Llama 3.3 70B quantifié FP8 — le modèle Llama le plus capable sur Workers AI. RAG avancé, raisonnement, agents complexes.',[['params','70B'],['quant','FP8']],['llm','rag','reasoning','agent','chat','inference','large','generation']),
+  m('@cf/meta/llama-3.1-8b-instruct-fp8','@cf/meta/llama-3.1-8b-instruct-fp8','Llama 3.1 8B Instruct (FP8)','llm','Llama 3.1 8B — bon équilibre vitesse/qualité pour chat et RAG léger sur edge.',[['params','8B'],['quant','FP8']],['llm','rag','chat','inference','lightweight','generation']),
+  m('@cf/meta/llama-3.2-3b-instruct','@cf/meta/llama-3.2-3b-instruct','Llama 3.2 3B Instruct','llm','Llama 3.2 3B — compact et rapide, idéal pour réponses rapides et routage d\'agents.',[['params','3B']],['llm','rag','chat','fast','routing','agent','lightweight']),
+  m('@cf/meta/llama-3.2-1b-instruct','@cf/meta/llama-3.2-1b-instruct','Llama 3.2 1B Instruct','llm','Llama 3.2 1B — ultra-léger pour classification d\'intention et summarization edge.',[['params','1B']],['llm','classification','summarization','edge','lightweight','intent']),
+  m('@cf/meta/llama-3.2-11b-vision-instruct','@cf/meta/llama-3.2-11b-vision-instruct','Llama 3.2 11B Vision Instruct','llm','Multimodal (image + texte) — utile pour RAG sur documents imagés et tableaux scannés.',[['params','11B'],['mod','vision']],['llm','vision','multimodal','rag','document','image','ocr']),
+  m('@cf/meta/llama-guard-3-8b','@cf/meta/llama-guard-3-8b','Llama Guard 3 8B','llm','Garde-fou de sécurité : filtre prompts et sorties LLM. Indispensable en production.',[['params','8B'],['mod','safety']],['llm','safety','guardrail','moderation','filter','security','safety filter']),
+  m('@cf/mistral/mistral-small-3.1-24b-instruct','@cf/mistral/mistral-small-3.1-24b-instruct','Mistral Small 3.1 24B','llm','Mistral Small 3.1 24B — forte qualité, bon coût, function calling natif.',[['params','24B']],['llm','function calling','tool use','chat','rag','mistral','tools']),
+  m('@cf/qwen/qwen3-30b-a3b-fp8','@cf/qwen/qwen3-30b-a3b-fp8','Qwen3 30B A3B (MoE)','llm','Qwen3 30B MoE — raisonnement et code, seulement 3B paramètres actifs par token.',[['params','30B MoE'],['active','3B']],['llm','reasoning','code','moe','agent','chat']),
+  m('@cf/qwen/qwq-32b','@cf/qwen/qwq-32b','QwQ 32B (reasoning)','llm','QwQ 32B — modèle de raisonnement (chain-of-thought) pour planification d\'agents et étapes logiques.',[['params','32B'],['mod','reasoning']],['llm','reasoning','cot','agent','planning','chain of thought']),
+  m('@cf/qwen/qwen2.5-coder-32b-instruct','@cf/qwen/qwen2.5-coder-32b-instruct','Qwen2.5 Coder 32B','llm','Génération de code et agents de développement / outils. 32B spécialisé code.',[['params','32B'],['mod','code']],['llm','code','coder','agent','tool','coding','function calling']),
+  m('@cf/deepseek/deepseek-r1-distill-qwen-32b','@cf/deepseek/deepseek-r1-distill-qwen-32b','DeepSeek-R1 Distill Qwen 32B','llm','DeepSeek R1 distillé — raisonnement économique pour étapes de planification RAG et agents.',[['params','32B'],['mod','reasoning']],['llm','reasoning','cot','agent','planning','rag','deepseek']),
+  m('@cf/openai/gpt-oss-120b','@cf/openai/gpt-oss-120b','GPT-OSS 120B','llm','GPT-OSS 120B (open-weight OpenAI) — haute qualité généraliste sur GPU edge.',[['params','120B']],['llm','openai','general','chat','rag','gpt','inference']),
+  m('@cf/openai/gpt-oss-20b','@cf/openai/gpt-oss-20b','GPT-OSS 20B','llm','GPT-OSS 20B — variante compacte, bon ratio qualité/latence.',[['params','20B']],['llm','openai','general','fast','gpt','lightweight']),
+  m('@cf/zai/glm-5.2','@cf/zai/glm-5.2','GLM 5.2','llm','GLM 5.2 (Z.ai) — modèle généraliste performant, multimodal et tool-use.',[['mod','multimodal']],['llm','multimodal','tool use','function calling','chat','zai','glm']),
+  m('@cf/zai/glm-5.3','@cf/zai/glm-5.3','GLM 5.3','llm','GLM 5.3 (Z.ai) — dernière génération, raisonnement renforcé.',[['mod','reasoning']],['llm','reasoning','chat','tool use','zai','glm']),
+  m('@cf/google/gemma-4-26b-a4b-it','@cf/google/gemma-4-26b-a4b-it','Gemma 4 26B','llm','Gemma 4 26B (Google) — multilingue, bon pour RAG documentaire et Q&A.',[['params','26B']],['llm','multilingual','rag','document','google','gemma','chat']),
+  m('@cf/moonshotai/kimi-k2.6','@cf/moonshotai/kimi-k2.6','Kimi K2.6','llm','Kimi K2.6 (Moonshot) — long contexte, agents et analyse de longs documents.',[['mod','long-ctx']],['llm','long context','agent','document','multimodal','kimi']),
+  m('@cf/nvidia/nemotron-3-120b-a12b','@cf/nvidia/nemotron-3-120b-a12b','Nemotron 3 120B (MoE)','llm','Nemotron 3 120B MoE (NVIDIA) — 12B paramètres actifs, forte qualité générale.',[['params','120B MoE'],['active','12B']],['llm','moe','nvidia','general','chat']),
+
+  // --- Embeddings (RAG-critical) ---
+  m('@cf/baai/bge-large-en-v1.5','@cf/baai/bge-large-en-v1.5','BGE Large EN v1.5','embedding','Embeddings texte 1024-dim — référence pour RAG anglais, qualité de retrieval élevée.',[['dim','1024']],['embedding','embeddings','rag','retrieval','vector','vector database','semantic search','english','bge','vectorielle']),
+  m('@cf/baai/bge-base-en-v1.5','@cf/baai/bge-base-en-v1.5','BGE Base EN v1.5','embedding','Embeddings 768-dim — compromis qualité/coût pour RAG moyen volume.',[['dim','768']],['embedding','embeddings','rag','retrieval','vector','vector database','semantic search','bge']),
+  m('@cf/baai/bge-small-en-v1.5','@cf/baai/bge-small-en-v1.5','BGE Small EN v1.5','embedding','Embeddings 384-dim — rapide et économique, RAG à grande échelle.',[['dim','384']],['embedding','embeddings','rag','retrieval','vector','vector database','fast','cheap','bge']),
+  m('@cf/baai/bge-m3','@cf/baai/bge-m3','BGE M3','embedding','Embeddings multilingues multi-granularité — RAG français/multilingue et requêtes longues.',[['dim','multi'],['mod','multilingual']],['embedding','embeddings','rag','retrieval','vector','vector database','multilingual','french','français','long','bge']),
+  m('@cf/qwen/qwen3-embedding-0.6b','@cf/qwen/qwen3-embedding-0.6b','Qwen3 Embedding 0.6B','embedding','Embeddings Qwen3 0.6B — récents, forte qualité multilingue pour RAG.',[['params','0.6B']],['embedding','embeddings','rag','retrieval','vector','vector database','multilingual','qwen']),
+  m('@cf/google/embeddinggemma-300m','@cf/google/embeddinggemma-300m','EmbeddingGemma 300M','embedding','Embeddings Google 300M (bêta) — compacts, pour RAG edge à faible latence.',[['params','300M'],['mod','beta']],['embedding','embeddings','rag','vector','vector database','compact','edge','google','gemma']),
+
+  // --- Products / services ---
+  p('Workers AI','Inférence LLM & embeddings serverless sur GPU edge Cloudflare. Exécute tous les modèles @cf/ ci-dessus à l\'échelle mondiale.','GA','workers-ai/',['llm','inference','rag','embeddings','serverless','gpu','edge','models','serving']),
+  p('Vectorize','Base de données vectorielle edge pour le RAG : index ANN, recherche sémantique à faible latence mondiale, intégrée à Workers AI.','Open Beta','vectorize/',['vector database','vector db','vector store','vector','rag','retrieval','embeddings','ann','semantic search','vectorielle','recherche sémantique']),
+  p('AI Gateway','Proxy pour vos appels IA (OpenAI, Anthropic, etc.) : cache, rate-limit, retry, observabilité, fallback multi-fournisseurs.','GA','ai-gateway/',['gateway','proxy','cache','rate limit','rate-limit','openai','anthropic','observability','multi-provider','routing','fallback']),
+  p('D1','SQLite serverless edge — stocker historique de chat, métadonnées de documents, sessions et états d\'agents.','GA','d1/',['sqlite','database','sql','metadata','chat history','session','vector','edge']),
+  p('R2','Stockage objet S3-compatible sans frais d\'egress — corpus de documents, artefacts de modèles, checkpoints.','GA','r2/',['storage','object storage','s3','documents','artifacts','checkpoint','files','corpus']),
+  p('Workflows','Exécution durable multi-étapes pour agents IA : retries, états persistants, branchements asynchrones.','GA','workflows/',['workflow','agent','durable','orchestration','multi-step','pipeline','state','agents']),
+  p('Queues','File de messages asynchrone — pipelines d\'ingestion / embedding de documents à grande échelle.','GA','queues/',['queue','async','pipeline','ingestion','embedding pipeline','background','jobs','messages']),
+
+  // --- Templates ---
+  t('Workers AI : Text Generation','Starter : endpoint /chat/completions sur Workers AI via Wrangler. Base pour tout service LLM edge.','workers-ai/get-started/workers-wrangler/',['text generation','chat','completions','llm','starter','wrangler','inference']),
+  t('RAG : Vectorize + Workers AI','Pipeline complet — découpage, embeddings BGE, stockage Vectorize, retrieval sémantique puis génération Llama.','vectorize/get-started/',['rag','vectorize','embeddings','retrieval','pipeline','vector database','bge','llama','semantic search']),
+  t('AI Gateway : proxy multi-IA','Router et mettre en cache les appels OpenAI / Anthropic via AI Gateway avec fallback multi-fournisseurs.','ai-gateway/get-started/',['gateway','proxy','cache','openai','anthropic','multi-provider','routing','fallback']),
+  t('Function calling (tool use)','Agents tool-use : définir des outils, laisser le LLM les invoquer via Workers AI pour des agents autonomes.','workers-ai/',['function calling','tool use','agent','tools','llm','tool','agents']),
+  t('Streaming de réponses LLM','Streamer les réponses en Server-Sent Events depuis Workers AI pour du temps réel côté client.','workers-ai/',['streaming','sse','server-sent events','real-time','llm','chat','stream']),
+  t('Fine-tuning LoRA','Entraîner un adaptateur LoRA sur Workers AI pour spécialiser un LLM sur vos propres données.','workers-ai/',['fine-tuning','finetuning','lora','adapter','train','custom','fine tune'])
+];
+
+// ============ Replit catalog (LLM & RAG) ============
+// Replit has no public search API; this catalog lists AI-relevant features
+// with doc URLs verified from https://docs.replit.com/llms.txt — useful for
+// building / hosting an LLM & RAG project on Replit.
+const REPLIT_DOC = (p) => 'https://docs.replit.com/' + p;
+function r(name, desc, path, cat, spec, kw){
+  return { id:'rep:'+name, source:'replit', type:'feature', subtype:cat, name, family:name, desc, specs: spec?[spec]:[], status:'Disponible', kw: kw||[], url:REPLIT_DOC(path) };
+}
+const REPLIT_CATALOG = [
+  r('Replit Agent (Chat → Build)','L\'agent conversationnel qui transforme une idée en application déployée : plan, code, itération, publication. Cœur d\'un projet IA sur Replit.','chat/overview.md','agent',['usage','chat→app'],['agent','llm','chat','build','ai','rag','app','generate','code']),
+  r('Agent Modes (Free / Power / Max)','Trois niveaux de capacité et de budget pour l\'agent. Max Mode pour les builds complexes (RAG multi-étapes, agents longs).','chat/agent-modes.md','agent',['modes','Free/Power/Max'],['agent','mode','power','max','llm','budget','build']),
+  r('Routage intelligent de modèles','Replit sélectionne automatiquement le meilleur modèle par tâche (raisonnement, code, écriture). Optimise coût/qualité du LLM.','chat/auto-mode.md','model',['routing','auto'],['model','routing','llm','auto','selection','inference']),
+  r('Sélecteur de modèle','Choix manuel du modèle et de son Effort quand le routage auto ne suffit pas. Pour tester plusieurs LLM sur un même RAG.','chat/model-selector.md','model',['control','manual'],['model','llm','select','effort','inference']),
+  r('Skills (instructions réutilisables)','Instructions et matériel réutilisables qui standardisent la façon dont l\'agent aborde une tâche récurrente (prompts RAG, formats).','chat/agent-skills.md','agent',['reuse','instructions'],['skill','agent','reusable','instructions','prompt','template']),
+  r('Memories (contexte persistant)','Contexte retenu entre chats et projets — utile pour garder specs du projet, conventions et corpus de documents RAG.','chat/memories.md','context',['persist','cross-session'],['memory','context','rag','persistent','session','agent']),
+  r('Custom Instructions','Guidance workspace-wide pour que l\'agent suive vos conventions à travers tous les projets et sessions.','chat/custom-instructions.md','context',['scope','workspace'],['instructions','context','conventions','workspace','agent']),
+  r('MCP (connecter des outils)','Étendre Replit avec des outils externes via Model Context Protocol — brancher vos fonctions/tools pour du tool-use.','chat/connect-through-mcp.md','tools',['ext','tools'],['mcp','tools','function calling','tool use','agent','integration']),
+  r('Connectors','Intégrations activées automatiquement selon le prompt — connecter services et données pour une alimentation contextuelle.','chat/connectors.md','tools',['ext','integrations'],['connector','integration','tools','agent','data']),
+  r('Cloud Services (déploiement + bases)','Publier vos apps Replit et gérer stockage cloud et bases de données pour des apps IA production-ready.','category/cloud-services.md','deploy',['incl','deploy+db'],['deploy','hosting','database','cloud','production','publish','storage']),
+  r('Publier / mettre en ligne','Publier une app ou un site avec lien public — sortie d\'un projet RAG/LLM vers les utilisateurs.','home/publish-the-site.md','deploy',['out','public link'],['deploy','publish','hosting','site','production']),
+  r('Contribuer au code (GitHub/GitLab)','Connecter GitHub ou GitLab, améliorer une app existante avec Replit, proposer vos changements en review.','home/contribute-code.md','integration',['git','GitHub/GitLab'],['github','gitlab','code','contribute','git','integration']),
+  r('Projects (code + données)','Unité de build substantielle réunissant code, données et artefacts — pour un projet IA complet.','home/projects.md','build',['unit','code+data'],['project','build','app','code','artifact']),
+  r('Integrations (MCP + Skills)','Connecter vos outils, ajouter des Skills réutilisables et étendre Replit avec MCP — hub d\'extensibilité.','home/integrations.md','integration',['ext','MCP+skills'],['integration','mcp','tools','skills','agent','connect'])
+];
+
+// ============ Replicate catalog (LLM & RAG) ============
+// Replicate's API requires a token and sends no Access-Control-Allow-Origin,
+// so a browser (file://) cannot call it. This catalog lists hosted LLM models
+// (URLs verified 2026-12-15) + platform features relevant to an LLM & RAG project.
+const REPLICATE = (slug) => 'https://replicate.com/'+slug;
+function rpm(slug, name, desc, family, specs, kw){
+  return { id:'rpl:'+slug, source:'replicate', type:'model', subtype:'hosted', name, family, desc, specs: specs||[], status:'Hosted', kw: kw||[], url:REPLICATE(slug) };
+}
+function rpf(name, desc, path, kw){
+  return { id:'rplf:'+name, source:'replicate', type:'platform', subtype:'platform', name, family:name, desc, specs:[], status:'GA', kw: kw||[], url:'https://replicate.com/'+path };
+}
+const REPLICATE_CATALOG = [
+  rpm('meta/llama-2-7b-chat','meta/llama-2-7b-chat','Llama 2 7B Chat (Meta) — chat, instruction-following et RAG léger. Bon point d\'entrée sur GPU Replicate.','Llama 2 7B Chat',[['params','7B']],['llm','chat','rag','meta','llama','inference','hosted']),
+  rpm('meta/llama-2-13b-chat','meta/llama-2-13b-chat','Llama 2 13B Chat (Meta) — meilleure qualité que le 7B pour RAG et raisonnement, coût modéré.','Llama 2 13B Chat',[['params','13B']],['llm','chat','rag','meta','llama','reasoning','hosted']),
+  rpm('mistralai/mistral-7b-instruct-v0.1','mistralai/mistral-7b-instruct-v0.1','Mistral 7B Instruct v0.1 — efficace et rapide, excellent ratio qualité/latence pour chat et RAG.','Mistral 7B Instruct',[['params','7B']],['llm','chat','rag','mistral','efficient','fast','inference','hosted']),
+  rpm('meta/codellama-7b-instruct','meta/codellama-7b-instruct','Code Llama 7B Instruct (Meta) — génération et explication de code, agents de développement.','Code Llama 7B',[['params','7B'],['mod','code']],['llm','code','coder','agent','tool','meta','codellama','hosted']),
+  rpm('meta/codellama-13b-instruct','meta/codellama-13b-instruct','Code Llama 13B Instruct (Meta) — qualité supérieure pour code et raisonnement sur codebase.','Code Llama 13B',[['params','13B'],['mod','code']],['llm','code','coder','reasoning','meta','codellama','hosted']),
+  rpm('google-deepmind/gemma-7b-it','google-deepmind/gemma-7b-it','Gemma 7B Instruct (Google DeepMind) — ouvert, multilingue, bon pour Q&A et RAG documentaire.','Gemma 7B Instruct',[['params','7B']],['llm','chat','rag','google','gemma','multilingual','inference','hosted']),
+  rpm('microsoft/phi-3-mini-4k-instruct','microsoft/phi-3-mini-4k-instruct','Phi-3 Mini 4K Instruct (Microsoft) — SLM 3.8B, ultra-rapide et économique pour tâches légères et routage d\'agents.','Phi-3 Mini',[['params','3.8B'],['ctx','4K']],['llm','slm','small','fast','routing','agent','microsoft','phi','hosted']),
+  rpm('microsoft/phi-3-medium-4k-instruct','microsoft/phi-3-medium-4k-instruct','Phi-3 Medium 4K Instruct (Microsoft) — 14B, qualité supérieure pour raisonnement et RAG dans la famille Phi-3.','Phi-3 Medium',[['params','14B'],['ctx','4K']],['llm','reasoning','rag','microsoft','phi','hosted']),
+  rpf('Predictions API','Exécuter n\'importe quel modèle via une API HTTP REST : création de prédiction, polling, streaming. Cœur de l\'intégration LLM côté serveur.','docs/predictions',['api','prediction','inference','run','http','rest','streaming']),
+  rpf('Deployments','Déploiements production avec autoscaling GPU et URLs stables — mettre un LLM en service fiable à faible latence.','docs/deployments',['deploy','production','hosting','scale','gpu','serving','latency']),
+  rpf('Get Started','Guide de démarrage : exécuter un premier modèle en quelques minutes via l\'API ou le CLI.','docs/get-started',['start','quickstart','run','api','cli','begin']),
+  rpf('API Reference','Référence REST complète de l\'API Replicate (modèles, prédictions, déploiements, tokens).','docs/reference',['api','reference','rest','http','doc','models','predictions']),
+  rpf('Pricing','Tarification à la seconde par type de GPU (CPU, T4, A100, H100) — estimer le coût d\'inférence LLM.','pricing',['pricing','cost','gpu','billing','a100','h100','t4','budget'])
+];
+
+// ============ Helpers ============
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtNum(n){ if(n==null) return ''; n=Number(n); if(n>=1000){const v=n/1000; return (v>=10?Math.round(v):v.toFixed(1).replace(/\.0$/,''))+'k';} return ''+n; }
+function fmtDate(iso){ try{return new Date(iso).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return iso;} }
+function fmtDateTime(iso){ try{return new Date(iso).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return iso;} }
+function loadFavs(){ try{ state.favorites = JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); }catch(e){ state.favorites=[]; } }
+function saveFavs(){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); }catch(e){} }
+function loadLang(){ try{ const v=localStorage.getItem(LANG_KEY); if(v==='fr'||v==='en') state.lang=v; }catch(e){} }
+function saveLang(){ try{ localStorage.setItem(LANG_KEY, state.lang); }catch(e){} }
+function applyLangUI(){
+  document.getElementById('langFr').classList.toggle('active', state.lang==='fr');
+  document.getElementById('langEn').classList.toggle('active', state.lang==='en');
+}
+// Re-render current results in the new language without re-fetching.
+function reRender(){
+  if(state.tab==='favorites'){ renderFavorites(); }
+  else if(state.lastResults.length){ renderResults(state.lastResults, document.getElementById('resultsMeta').textContent); }
+}
+function isFav(id){ return state.favorites.some(f=>f.id===id); }
+function toggleFav(item){
+  const idx = state.favorites.findIndex(f=>f.id===item.id);
+  if(idx>=0){ state.favorites.splice(idx,1); }
+  else { state.favorites.push(Object.assign({}, item, {favorited_at:new Date().toISOString()})); }
+  saveFavs(); updateFavCount();
+  if(state.tab==='favorites'){ renderFavorites(); }
+  // refresh fav button states in current view
+  document.querySelectorAll('.fav-btn[data-id="'+item.id.replace(/"/g,'\\"')+'"]').forEach(b=>{
+    b.classList.toggle('active', isFav(item.id));
+    b.setAttribute('aria-pressed', isFav(item.id));
+  });
+}
+function updateFavCount(){
+  const el=document.getElementById('favCount');
+  el.textContent = state.favorites.length;
+  document.getElementById('exportBtn').style.display = state.favorites.length && state.tab==='favorites' ? '' : 'none';
+}
+
+// ============ Search: GitHub ============
+function buildGithubQuery(){
+  const q = effQ();
+  const topic = document.getElementById('topic').value.trim();
+  let parts = [];
+  if(q) parts.push(q);
+  if(topic) parts.push('topic:'+topic);
+  if(!parts.length) parts.push('llm rag'); // sane default seed
+  return parts.join(' ');
+}
+async function searchGithub(){
+  const q = buildGithubQuery();
+  const sort = document.getElementById('sort').value;
+  const token = document.getElementById('token').value.trim();
+  const url = 'https://api.github.com/search/repositories?q='+encodeURIComponent(q)+'&sort='+encodeURIComponent(sort)+'&order=desc&per_page=20';
+  const headers = {'Accept':'application/vnd.github+json'};
+  if(token) headers['Authorization'] = 'Bearer '+token;
+  const res = await fetch(url, {headers});
+  if(res.status===403 || res.status===429){
+    const rem = res.headers.get('X-RateLimit-Remaining');
+    if(rem==='0'){
+      const reset = res.headers.get('X-RateLimit-Reset');
+      const when = reset ? fmtDateTime(new Date(Number(reset)*1000)) : '';
+      throw new Error('Limite de l\'API GitHub Search atteinte (10 req/min sans clé, 30/min avec clé).'+(when?' Réinitialisation vers '+when+'.':'')+' Ajoutez une clé API ci-dessus ou réessayez dans une minute.');
+    }
+    throw new Error('Requête refusée par GitHub (HTTP '+res.status+').');
+  }
+  if(res.status===422){ throw new Error('Requête invalide (422). Vérifiez la syntaxe de votre recherche.'); }
+  if(!res.ok){ throw new Error('Erreur GitHub HTTP '+res.status+'.'); }
+  const data = await res.json();
+  return (data.items||[]).map(it=>({
+    id: 'gh:'+it.full_name,
+    source:'github', type:'repository', subtype:'repository',
+    name: it.full_name,
+    family: it.full_name,
+    desc: it.description || '(aucune description)',
+    url: it.html_url,
+    stars: it.stargazers_count,
+    forks: it.forks_count,
+    updated: it.updated_at,
+    language: it.language,
+    license: it.license && it.license.spdx_id ? it.license.spdx_id : null,
+    topics: it.topics || []
+  }));
+}
+
+// ============ Search: Cloudflare (catalog filter) ============
+function searchCloudflare(){
+  const q = effQ().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  let list = CF_CATALOG.slice();
+  if(terms.length){
+    list = list.filter(it=>{
+      const hay = (it.name+' '+it.family+' '+it.desc+' '+it.subtype+' '+it.type+' '+(it.kw||[]).join(' ')).toLowerCase();
+      return terms.every(t => hay.indexOf(t)>=0);
+    });
+  }
+  // relevance: embedding & llm first, then products, then templates; within, keep catalog order
+  const rank = {model:0, product:1, template:2};
+  list.sort((a,b)=> (rank[a.type]-rank[b.type]) || 0);
+  return list.slice(0, 20);
+}
+
+// ============ Search: Hugging Face (live API, CORS) ============
+// LLM & RAG-relevant pipeline tags only — filters out noise like the
+// author-name match "ragdoll" returned for a "rag" query.
+const HF_PIPE = ['text-generation','text2text-generation','feature-extraction','sentence-similarity'];
+async function searchHuggingFace(){
+  const raw = effQ();
+  const term = raw || 'llm';
+  const url = 'https://huggingface.co/api/models?search='+encodeURIComponent(term)+'&sort=downloads&direction=-1&limit=40';
+  const res = await fetch(url);
+  if(!res.ok){ throw new Error('Erreur Hugging Face HTTP '+res.status+'.'); }
+  const data = await res.json();
+  const list = (Array.isArray(data)?data:[]).filter(it => it && HF_PIPE.indexOf(it.pipeline_tag)>=0);
+  return list.slice(0,20).map(it=>{
+    const cleanTags = (it.tags||[]).filter(t=>!/^(license:|region:|arxiv:|doi:|language:|dataset:|has_space)/.test(t)).slice(0,8);
+    const desc = [it.pipeline_tag, it.library_name].filter(Boolean).map(x=>String(x)).join(' · ') + (cleanTags.length ? ' · '+cleanTags.join(', ') : '');
+    return {
+      id: 'hf:'+it.id,
+      source:'huggingface', type:'model', subtype: it.pipeline_tag || 'model',
+      name: it.id,
+      family: it.id,
+      desc: desc || 'Modèle Hugging Face',
+      url: 'https://huggingface.co/'+it.id,
+      downloads: it.downloads,
+      likes: it.likes,
+      updated: it.lastModified,
+      pipeline_tag: it.pipeline_tag,
+      library: it.library_name,
+      topics: (it.tags||[]).filter(t=>!/^(license:|region:|arxiv:|doi:|language:|dataset:|has_space)/.test(t)).slice(0,6)
+    };
+  });
+}
+
+// ============ Search: Replit (catalog filter) ============
+function searchReplit(){
+  const q = effQ().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  let list = REPLIT_CATALOG.slice();
+  if(terms.length){
+    list = list.filter(it=>{
+      const hay = (it.name+' '+it.family+' '+it.desc+' '+it.subtype+' '+it.type+' '+(it.kw||[]).join(' ')).toLowerCase();
+      return terms.every(t => hay.indexOf(t)>=0);
+    });
+  }
+  return list.slice(0, 20);
+}
+
+// ============ Search: Hugging Face Spaces (live API, CORS) ============
+// Running AI apps/demos hosted on HF — distinct from HF models.
+async function searchHuggingFaceSpaces(){
+  const raw = effQ();
+  const term = raw || 'llm';
+  const url = 'https://huggingface.co/api/spaces?search='+encodeURIComponent(term)+'&sort=likes&direction=-1&limit=20';
+  const res = await fetch(url);
+  if(!res.ok){ throw new Error('Erreur HF Spaces HTTP '+res.status+'.'); }
+  const data = await res.json();
+  const list = Array.isArray(data)?data:[];
+  return list.slice(0,20).map(it=>{
+    const cleanTags = (it.tags||[]).filter(t=>!/^(license:|region:|arxiv:|doi:|language:|dataset:|has_space)/.test(t)).slice(0,8);
+    const desc = 'Space'+(it.sdk?(' · '+it.sdk):'')+(cleanTags.length?' · '+cleanTags.join(', '):'');
+    return {
+      id: 'hfs:'+it.id,
+      source:'hfspaces', type:'space', subtype: it.sdk || 'space',
+      name: it.id,
+      family: it.id,
+      desc: desc || 'Hugging Face Space',
+      url: 'https://huggingface.co/spaces/'+it.id,
+      likes: it.likes,
+      updated: it.lastModified,
+      sdk: it.sdk,
+      topics: cleanTags.slice(0,6)
+    };
+  });
+}
+
+// ============ Search: Replicate (catalog filter) ============
+function searchReplicate(){
+  const q = effQ().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  let list = REPLICATE_CATALOG.slice();
+  if(terms.length){
+    list = list.filter(it=>{
+      const hay = (it.name+' '+it.family+' '+it.desc+' '+it.subtype+' '+it.type+' '+(it.kw||[]).join(' ')).toLowerCase();
+      return terms.every(t => hay.indexOf(t)>=0);
+    });
+  }
+  const rank = {model:0, platform:1};
+  list.sort((a,b)=> (rank[a.type]-rank[b.type]) || 0);
+  return list.slice(0, 20);
+}
+
+// ============ Render ============
+function cardHTML(it){
+  const fav = isFav(it.id);
+  const SRC_BADGE = {
+    github:'<span class="badge gh">GitHub</span>',
+    huggingface:'<span class="badge hf">Hugging Face</span>',
+    hfspaces:'<span class="badge hfs">HF Spaces</span>',
+    cloudflare:'<span class="badge cf">Cloudflare</span>',
+    replit:'<span class="badge rep">Replit</span>',
+    replicate:'<span class="badge rpl">Replicate</span>'
+  };
+  const srcBadge = SRC_BADGE[it.source] || '';
+  const typeBadge = '<span class="badge type">'+esc(it.type)+(it.subtype && it.subtype!==it.type ? ' · '+esc(it.subtype) : '')+'</span>';
+  let meta = '';
+  if(it.source==='github'){
+    meta = '<div class="result-meta">'
+      + '<span class="m star">★ <b>'+fmtNum(it.stars)+'</b></span>'
+      + '<span class="m">⑂ <b>'+fmtNum(it.forks)+'</b></span>'
+      + (it.language?'<span class="m lang"><b>'+esc(it.language)+'</b></span>':'')
+      + (it.license?'<span class="m">'+esc(it.license)+'</span>':'')
+      + (it.updated?'<span class="m">maj <b>'+fmtDate(it.updated)+'</b></span>':'')
+      + '</div>';
+  } else if(it.source==='huggingface'){
+    meta = '<div class="result-meta">'
+      + '<span class="m">⬇ <b>'+fmtNum(it.downloads)+'</b> dl</span>'
+      + '<span class="m star">♥ <b>'+fmtNum(it.likes)+'</b></span>'
+      + (it.pipeline_tag?'<span class="m lang"><b>'+esc(it.pipeline_tag)+'</b></span>':'')
+      + (it.library?'<span class="m">'+esc(it.library)+'</span>':'')
+      + (it.updated?'<span class="m">maj <b>'+fmtDate(it.updated)+'</b></span>':'')
+      + '</div>';
+  } else if(it.source==='hfspaces'){
+    meta = '<div class="result-meta">'
+      + '<span class="m star">♥ <b>'+fmtNum(it.likes)+'</b></span>'
+      + (it.sdk?'<span class="m lang"><b>'+esc(it.sdk)+'</b></span>':'')
+      + (it.updated?'<span class="m">maj <b>'+fmtDate(it.updated)+'</b></span>':'')
+      + '</div>';
+  } else {
+    const specBits = (it.specs||[]).map(s=>'<span class="m"><b>'+esc(s[1])+'</b> '+esc(s[0])+'</span>').join('');
+    const statusBit = it.status ? '<span class="m"><b>'+esc(it.status)+'</b></span>' : '';
+    meta = '<div class="result-meta">'+specBits+statusBit+'</div>';
+  }
+  const topics = (it.topics && it.topics.length)
+    ? '<div class="topic-list">'+it.topics.slice(0,6).map(t=>'<span class="topic">'+esc(t)+'</span>').join('')+'</div>'
+    : '';
+  const favBtn = '<button class="fav-btn'+(fav?' active':'')+'" data-id="'+esc(it.id)+'" title="'+(fav?'Retirer des favoris':'Ajouter aux favoris')+'" aria-pressed="'+fav+'" aria-label="favori">'+starSVG(fav)+'</button>';
+  const dd = displayDesc(it);
+  const trBadge = dd.translated ? ' <span class="badge tr" title="Description traduite automatiquement de l’anglais">Traduit</span>' : '';
+  return '<article class="result">'
+    + '<div class="result-head">'+srcBadge+typeBadge+trBadge+favBtn+'</div>'
+    + '<h3 class="result-name"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+'</a></h3>'
+    + '<p class="result-desc'+(dd.translated?' desc-translated':'')+'">'+esc(dd.text)+'</p>'
+    + topics
+    + meta
+    + '</article>';
+}
+function starSVG(filled){
+  return '<svg width="18" height="18" viewBox="0 0 16 16" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 .25l2 4.97 5.4.47-4.1 3.55 1.24 5.26L8 11.69l-4.54 2.81 1.24-5.26L.6 5.69l5.4-.47z"/></svg>';
+}
+
+function renderResults(items, metaText){
+  const box = document.getElementById('results');
+  document.getElementById('resultsMeta').textContent = metaText || '';
+  if(!items.length){
+    box.innerHTML = '<div class="empty"><div class="t">Aucun résultat</div><div>Lancez une recherche ci-dessus. Astuce : le topic <code>rag</code> (~76k dépôts) donne de larges résultats LLM &amp; RAG.</div></div>';
+    return;
+  }
+  box.innerHTML = items.map(cardHTML).join('');
+  bindFavBtns();
+}
+function renderFavorites(){
+  const box = document.getElementById('results');
+  const items = state.favorites;
+  document.getElementById('resultsMeta').textContent = items.length ? items.length+' favori(s) · tri par date d\'ajout (plus récent en premier)' : '';
+  updateFavCount();
+  if(!items.length){
+    box.innerHTML = '<div class="empty"><div class="t">Aucun favori</div><div>Cliquez sur l\'étoile ★ d\'un résultat pour l\'ajouter ici. Export CSV disponible dès qu\'il y a un favori.</div></div>';
+    return;
+  }
+  const sorted = items.slice().sort((a,b)=> (b.favorited_at||'').localeCompare(a.favorited_at||''));
+  box.innerHTML = sorted.map(cardHTML).join('');
+  bindFavBtns();
+}
+function bindFavBtns(){
+  document.querySelectorAll('.fav-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const id = btn.getAttribute('data-id');
+      // reconstruct a minimal item for toggle (use stored fav if present, else from lastResults)
+      const existing = state.favorites.find(f=>f.id===id) || state.lastResults.find(r=>r.id===id);
+      if(existing) toggleFav(existing);
+    });
+  });
+}
+
+// ============ Export CSV ============
+function exportCSV(){
+  const items = state.favorites;
+  if(!items.length) return;
+  const cols = ['source','type','name','url','description','stars','forks','updated','language','license','specs','status','favorited_at'];
+  const rows = [cols.join(',')];
+  items.forEach(it=>{
+    const specs = (it.specs||[]).map(s=>s[1]+' '+s[0]).join('; ');
+    const row = [
+      it.source, it.type, it.name, it.url, it.desc,
+      it.stars!=null?it.stars:'', it.forks!=null?it.forks:'', it.updated||'', it.language||'', it.license||'',
+      specs, it.status||'', it.favorited_at||''
+    ].map(v => {
+      const s = String(v==null?'':v);
+      return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    });
+    rows.push(row.join(','));
+  });
+  const csv = rows.join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ai-repo-favoris-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+// ============ Orchestration ============
+const SOURCES = [
+  { key:'github', label:'GitHub', catalog:false, run:()=>searchGithub() },
+  { key:'huggingface', label:'Hugging Face', catalog:false, run:()=>searchHuggingFace() },
+  { key:'hfspaces', label:'HF Spaces', catalog:false, run:()=>searchHuggingFaceSpaces() },
+  { key:'cloudflare', label:'Cloudflare', catalog:true, run:()=>Promise.resolve(searchCloudflare()) },
+  { key:'replit', label:'Replit', catalog:true, run:()=>Promise.resolve(searchReplit()) },
+  { key:'replicate', label:'Replicate', catalog:true, run:()=>Promise.resolve(searchReplicate()) }
+];
+async function doSearch(){
+  const btn = document.getElementById('searchBtn');
+  const box = document.getElementById('results');
+  const enabled = SOURCES.filter(s=>state.sources[s.key]);
+  if(!enabled.length){
+    box.innerHTML = '<div class="empty"><div class="t">Aucune source sélectionnée</div><div>Activez au moins une source ci-dessus.</div></div>';
+    document.getElementById('resultsMeta').textContent='';
+    return;
+  }
+  state.tab = 'results';
+  setActiveTab('results');
+  // Translate FR query → EN before any API call. state.effQ is read by every
+  // search function via effQ(). Unknown queries pass through unchanged.
+  const tr = translateQuery(document.getElementById('q').value);
+  state.origQ = tr.orig;
+  state.effQ = tr.eff;
+  btn.disabled = true;
+  box.innerHTML = '<div class="loading"><span class="spinner"></span>Recherche en cours…</div>';
+  document.getElementById('resultsMeta').textContent='';
+  // run all enabled sources in parallel; each returns its results or an error marker
+  const results = await Promise.all(enabled.map(async s=>{
+    try { return await s.run(); }
+    catch(e){ return { __err: s.label+' : '+e.message }; }
+  }));
+  let combined = [];
+  const errs = [];
+  enabled.forEach((s,i)=>{
+    const res = results[i];
+    if(res && res.__err){ errs.push(res.__err); }
+    else { combined = combined.concat(res||[]); }
+  });
+  state.lastResults = combined;
+  btn.disabled = false;
+  let html = '';
+  if(errs.length){
+    html += errs.map(e=>'<div class="error"><b>Erreur</b> — '+esc(e)+'</div>').join('');
+  }
+  if(combined.length){
+    html += combined.map(cardHTML).join('');
+  } else if(!errs.length){
+    html += '<div class="empty"><div class="t">Aucun résultat</div><div>Essayez un autre mot-clé ou changez de topic.</div></div>';
+  }
+  box.innerHTML = html;
+  const parts = enabled.map(s=>{
+    const n = state.lastResults.filter(r=>r.source===s.key).length;
+    return s.label+' '+n+(s.catalog?' (cat.)':'');
+  });
+  let metaPlain = parts.join('  ·  ');
+  // Show the actual query sent to APIs. If translation happened, show both the
+  // original FR and the EN form so the user understands the result set.
+  let qPreview = null;
+  if(state.sources.github) qPreview = buildGithubQuery();
+  else { qPreview = state.effQ || 'llm'; }
+  if(qPreview) metaPlain += '  ·  q: '+qPreview;
+  if(tr.changed){
+    metaPlain += '  ·  ⮕ «'+(tr.orig||'')+'» traduit en «'+(tr.eff||'')+'»';
+  }
+  document.getElementById('resultsMeta').textContent = metaPlain;
+  bindFavBtns();
+}
+
+function setActiveTab(tab){
+  state.tab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.getAttribute('data-tab')===tab));
+  if(tab==='favorites'){ renderFavorites(); }
+  else { renderResults(state.lastResults, document.getElementById('resultsMeta').textContent); }
+}
+
+// ============ Wire up ============
+function init(){
+  loadFavs(); updateFavCount();
+  loadLang(); applyLangUI();
+  // source chips
+  document.querySelectorAll('.chip[data-source]').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      const s = c.getAttribute('data-source');
+      state.sources[s] = !state.sources[s];
+      c.classList.toggle('active', state.sources[s]);
+      // keep at least a visual; allow both off (search warns)
+    });
+  });
+  // language toggle (FR/EN descriptions) — re-render existing results live
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.lang = b.getAttribute('data-lang');
+      saveLang(); applyLangUI(); reRender();
+    });
+  });
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=> setActiveTab(t.getAttribute('data-tab')));
+  });
+  // form
+  document.getElementById('searchForm').addEventListener('submit', (e)=>{ e.preventDefault(); doSearch(); });
+  // export
+  document.getElementById('exportBtn').addEventListener('click', exportCSV);
+  // enter in q already handled by form submit
+  // initial empty state
+  renderResults([], '');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
